@@ -70,7 +70,13 @@ public class UserServiceImpl implements UserService {
             }
         }
 
+        // 🔹 Actualiza los datos básicos
         userMapper.updateUserFromDto(updateUserDTO, userToUpdate);
+
+        // 🔹 Solo actualiza la contraseña si el usuario la ingresó
+        if (updateUserDTO.getPassword() != null && !updateUserDTO.getPassword().isBlank()) {
+            userToUpdate.setPassword(updateUserDTO.getPassword());
+        }
 
         User updatedUser = userRepository.save(userToUpdate);
         return userMapper.toUserResponseDto(updatedUser);
@@ -84,6 +90,7 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 }
+
 
 // O/D: UserServiceImpl depende de una abstraccion (UserRepository) y no de una implementacion concreta
 // si cambiamos la capa de persistencia con una nueva extension, no afectamos la logica de negocio
