@@ -4,13 +4,15 @@ import com.Bank.Management.exception.DataNotFoundException;
 import com.Bank.Management.exception.DuplicatedDataException;
 import com.Bank.Management.dto.request.UserRegistrationDto;
 import com.Bank.Management.dto.request.UpdateUserDTO;
+import com.Bank.Management.dto.request.BankAccountRequestDto;
 import com.Bank.Management.dto.response.UserResponseDto;
 import com.Bank.Management.entity.User;
 import com.Bank.Management.mapper.UserMapper;
 import com.Bank.Management.repository.UserRepository;
 import com.Bank.Management.service.UserService;
+import com.Bank.Management.service.BankAccountService;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional; // 👈 1. Importación necesaria
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,13 +21,16 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final BankAccountService bankAccountService;
 
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper) {
+    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, BankAccountService bankAccountService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.bankAccountService = bankAccountService;
     }
 
     @Override
+    @Transactional
     public UserResponseDto registerUser(UserRegistrationDto userRegistrationDto) {
         if (userRepository.existsByDni(userRegistrationDto.getDni())) {
             throw new DuplicatedDataException("DNI", userRegistrationDto.getDni());
@@ -36,8 +41,11 @@ public class UserServiceImpl implements UserService {
         }
 
         User user = userMapper.toUser(userRegistrationDto);
-
         User savedUser = userRepository.save(user);
+
+        BankAccountRequestDto accountDto = new BankAccountRequestDto(0.0, savedUser.getId());
+        bankAccountService.createAccount(accountDto);
+
         return userMapper.toUserResponseDto(savedUser);
     }
 
@@ -70,10 +78,8 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        // 🔹 Actualiza los datos básicos
         userMapper.updateUserFromDto(updateUserDTO, userToUpdate);
 
-        // 🔹 Solo actualiza la contraseña si el usuario la ingresó
         if (updateUserDTO.getPassword() != null && !updateUserDTO.getPassword().isBlank()) {
             userToUpdate.setPassword(updateUserDTO.getPassword());
         }
@@ -90,6 +96,7 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 }
+
 
 
 // O/D: UserServiceImpl depende de una abstraccion (UserRepository) y no de una implementacion concreta
