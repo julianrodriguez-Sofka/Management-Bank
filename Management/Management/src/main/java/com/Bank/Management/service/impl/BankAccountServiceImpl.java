@@ -182,4 +182,13 @@ public class BankAccountServiceImpl implements BankAccountService {
 
         return bankAccountMapper.toBankAccountResponseDto(updatedAccount);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BankAccountResponseDto getAccountByUserId(Long userId) {
+        BankAccount account = bankAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new DataNotFoundException(userId, "Cuenta bancaria del usuario"));
+        return bankAccountMapper.toBankAccountResponseDto(account);
+    }
+
 }

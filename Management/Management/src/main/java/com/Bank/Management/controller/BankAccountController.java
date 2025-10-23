@@ -72,4 +72,12 @@ public class BankAccountController {
         BankAccountResponseDto updatedAccount = bankAccountService.withdraw(operationDto);
         return new ResponseEntity<>(updatedAccount, HttpStatus.OK);
     }
+
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Obtener una cuenta bancaria por ID de usuario")
+    public ResponseEntity<BankAccountResponseDto> getAccountByUserId(@PathVariable Long userId) {
+        BankAccountResponseDto account = bankAccountService.getAccountByUserId(userId);
+        return new ResponseEntity<>(account, HttpStatus.OK);
+    }
+
 }

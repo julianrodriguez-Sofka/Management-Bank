@@ -17,4 +17,6 @@ public interface BankAccountService {
     void deleteAccount(Long id);
     BankAccountResponseDto deposit(AccountOperationDto operationDto);
     BankAccountResponseDto withdraw(AccountOperationDto operationDto);
+    BankAccountResponseDto getAccountByUserId(Long userId);
+
 }
